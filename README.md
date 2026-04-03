@@ -1,176 +1,170 @@
-**Detection of Stages of Alzheimers Disease**
+# Alzheimer's Disease Stages Detection
 
-An early and accurate diagnosis of Alzheimer\'s disease (AD) and
-it's stages is crucial for patient treatment and care, so that patients
-can take precautionary actions before irreversible brain damage develops
-since they are aware of the severity and progression risks.
+[![CI](https://github.com/TheGalaxyHunter/Alzheimers-Disease-Stages-Detection/actions/workflows/ci.yml/badge.svg)](https://github.com/TheGalaxyHunter/Alzheimers-Disease-Stages-Detection/actions/workflows/ci.yml)
 
-The role of structural brain Magnetic Resonance Imaging (MRI) is
-becoming more and more emphasized in the early diagnostics of
-Alzheimer\'s disease (AD).
+> CNN-SVM hybrid model for classifying Alzheimer's disease stages from brain MRI scans.
 
-In this study, we design a Deep Learning architecture, which contains
-CNN-SVM hybrid model for detection of Alzheimer\'s disease (AD) as a
-base model and another CNN-SVM hybrid model is trained with the freezed
-base model in parallel, stacked over a softmax output layer, to overcome
-the bottleneck in classification and aid the diagnosis of Alzheimer\'s
-disease (AD) and its prodromal stage, Mild Cognitive Impairment (MCI).
+An early and accurate diagnosis of Alzheimer's disease (AD) and its stages is crucial for patient treatment and care, allowing patients to take precautionary actions before irreversible brain damage develops. This project uses structural brain Magnetic Resonance Imaging (MRI) with a deep learning pipeline to detect and classify AD stages.
 
-**Alzheimer's Disease**
+## Overview
 
-Alzheimer's Disease affects people in a numerous way. Patients
-suffer from memory loss, confusion, difficulty in speaking, reading or
-writing. Eventually, they may forget about their life and could not
-recognize even their family members. They can forget how to perform
-daily activities such as brushing teeth or combing hair.
+This project implements a two-stage deep learning architecture:
 
-As a result, it makes people anxious or aggressive or to wander away
-from home. Alzheimer's Disease can even cause death in elder people.
+1. **Base Model (CNN-SVM):** A hybrid CNN-SVM model trained on binary classification (AD positive vs. negative) using the `Dataset_AD` dataset.
+2. **Final Model (Stacked CNN-SVM):** A second CNN-SVM model trained in parallel with the frozen base model, then concatenated and passed through a softmax output layer. This overcomes the classification bottleneck and enables multi-class stage detection on the `Dataset_AD_stages` dataset.
 
-There are three major stages in Alzheimer's Disease - very mild, mild
-and moderate. Detection of Alzheimer's Disease (AD) is still not
-accurate until the patient reaches a moderate AD. But early detection
-and classification of AD are critical for proper treatment and
-preventing brain tissue damage.
+## Architecture
 
-Several things are needed for proper medical assessment of AD. Physical
-and neurobiological exams, Mini-Mental State Examination (MMSE), and
-patient's detailed history are required for accurate AD detection and
-classification.
+### Base Model (Binary Classification)
 
-In recent years, doctors are using brain Magnetic Resonance Imaging
-(MRI) data for earlier detection of Alzheimer's Disease.
+The base CNN-SVM model detects whether a patient has Alzheimer's disease.
 
-**Problem Statement**
+![Base Model Architecture](README/media/image19.png)
 
-To classify the MRI images into 4 stages of Mild Cognitive Impairment
-(MCI) i.e. Very Mild Demented, Mild Demented, Moderate Demented and Non
-Demented
+<details>
+<summary>Model summary</summary>
 
-**Alzheimer's Disease MRI Images Dataset**
+![Base Model Summary](README/media/image1.png)
+</details>
 
-In recent years, doctors are using brain Magnetic Resonance
-Imaging (MRI) data for earlier detection of Alzheimer's Disease.
+### Final Model (Stage Classification)
 
-In this study we are using two datasets of MRI Images :-
+The final model stacks a new CNN-SVM branch alongside the frozen base model for 4-class stage classification.
 
-- Dataset_AD - contains 2 classes of images, positive and negative
-  > which depicts if the person has Alzhemer's Disease or not.
+![Final Model Architecture](README/media/image6.png)
+
+![Final Model Architecture Detail](README/media/image15.png)
+
+The `feature1 Sequential` layer shares the same architecture as the base model (without the softmax output layer).
+
+<details>
+<summary>Model summary</summary>
+
+![Final Model Summary](README/media/image13.png)
+</details>
+
+## Dataset
+
+Two MRI image datasets are used in this project:
+
+### Dataset_AD (Binary Classification)
+
+| Class    | Images |
+|----------|--------|
+| Positive | 5,932  |
+| Negative | 5,760  |
+
+![Binary Dataset Distribution](README/media/image21.png)
+
+### Dataset_AD_stages (4-Class Classification)
+
+**Train set:**
+
+| Stage               | Images |
+|---------------------|--------|
+| Very Mild Demented  | 4,032  |
+| Mild Demented       | 1,613  |
+| Moderate Demented   | 116    |
+| Non Demented        | 5,760  |
+
+**Test set:**
+
+| Stage               | Images |
+|---------------------|--------|
+| Very Mild Demented  | 448    |
+| Mild Demented       | 179    |
+| Moderate Demented   | 12     |
+| Non Demented        | 640    |
+
+![Stages Dataset Distribution](README/media/image20.png)
+
+## Results
+
+### Base Model
+
+**Training curves:**
+
+![Base Model Accuracy](README/media/image9.png)
+![Base Model Loss](README/media/image4.png)
+
+**Confusion matrix:**
+
+![Base Model Confusion Matrix](README/media/image11.png)
+
+> 0: Negative, 1: Positive
+
+**Classification report:**
+
+![Base Model Classification Report](README/media/image12.png)
+
+### Final Model
+
+**Training curves:**
+
+![Final Model Accuracy](README/media/image5.png)
+![Final Model Loss](README/media/image18.png)
+
+**Confusion matrix:**
+
+![Final Model Confusion Matrix](README/media/image14.png)
+
+> 0: Mild Demented, 1: Moderate Demented, 2: Non Demented, 3: Very Mild Demented
+
+**Classification report:**
+
+![Final Model Classification Report](README/media/image2.png)
+
+## Quick Start
+
+```bash
+# Install uv (Python package manager)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Clone and set up
+git clone https://github.com/TheGalaxyHunter/Alzheimers-Disease-Stages-Detection.git
+cd Alzheimers-Disease-Stages-Detection
+uv sync
+
+# Launch Jupyter
+uv run jupyter notebook
+```
+
+Open the notebooks in `model/` to explore the training pipeline:
+
+- `CNN-SVM_base-model.ipynb`: Binary AD detection (base model)
+- `CNN-SVM_main-model.ipynb`: 4-class stage classification (final model)
+
+## Project Structure
 
 ```
-- Positive Class **→** 5932 images
-
-- Negative Class → 5760 images
+.
+├── model/
+│   ├── CNN-SVM_base-model.ipynb    # Base model notebook (binary classification)
+│   ├── CNN-SVM_main-model.ipynb    # Final model notebook (stage classification)
+│   ├── base_model_arch.png         # Base model architecture visualization
+│   ├── final_model_arch.png        # Final model architecture visualization
+│   └── *.png                       # Training curves, sample images
+├── dataset/                        # Binary classification dataset (pos/neg)
+├── dataset_stages/                 # 4-class stage classification dataset
+│   ├── train/
+│   └── test/
+├── saved_model/
+│   ├── base_model.h5               # Trained base model weights
+│   └── final_model.h5              # Trained final model weights
+├── README/media/                   # Documentation images
+├── net2vis-1/                      # Network visualization exports
+├── pyproject.toml                  # Project metadata and dependencies
+└── uv.lock                         # Locked dependency versions
 ```
 
-> ![](README/media/image21.png)
+## Tech Stack
 
-- Dataset_AD_stages - contains 2 partition train and test which
-  > further contains 4 classes of images i.e. Very Mild Demented, Mild
-  > Demented, Moderate Demented and Non Demented which depicts the
-  > stages of Mild Cognitive Impairment (MCI).
+- **Deep Learning:** TensorFlow, Keras
+- **Machine Learning:** scikit-learn (SVM classifier)
+- **Visualization:** Matplotlib, Seaborn, visualkeras
+- **Image Processing:** Pillow
+- **Environment:** Jupyter, uv
 
-> Train dataset:
+## License
 
-- Very Mild Demented → 4032 images
-
-- Mild Demented → 1613 images
-
-- Moderate Demented → 116 images
-
-- Non Demented → 5760 images
-
-> Test dataset:
-
-- Very Mild Demented → 448 images
-
-- Mild Demented → 179 images
-
-- Moderate Demented → 12 images
-
-- Non Demented → 640
-  > images![](README/media/image20.png)
-
-**Alzheimer's Disease Detection Model (Base Model)**
-
-In this we use **CNN-SVM hybrid model** as the base model to detect if
-the person has Alzheimer's or not. This model is trained on the
-**Dataset_AD** dataset mentioned in the previous section.
-
-**Architecture of the Model -**
-
-![](README/media/image19.png)
-
-**model.summary() →**
-
-![](README/media/image1.png)
-
-**Model training →**
-
-![](README/media/image7.png)
-
-![](README/media/image9.png)
-![](README/media/image4.png)
-
-**Alzheimer's Disease Stages Detection Model (Final Model)**
-
-In this we use **CNN-SVM hybrid model** and train in parallel to the
-**freezed base CNN-SVM model** to detect the stages of Alzheimer's
-Disease which the patient has in early stages of diagnosis. This is then
-concatenated and passed on to a softmax output layer. This model is
-trained on the **Dataset_AD_stages** dataset, mentioned in the previous
-section.
-
-**Architecture of the Model -**
-
-![](README/media/image6.png)
-
-![](README/media/image15.png)
-
-The architecture of **feature1 Sequential layer** is the **same as the
-base model** **without the softmax output layer**.
-
-**model.summary() →**
-
-![](README/media/image13.png)
-
-**Model training →**
-
-![](README/media/image10.png)
-
-![](README/media/image5.png)
-![](README/media/image18.png)
-
-**Performance Metrics to determine the models performance**
-
-**Base Model →**
-
-- Confusion matrix -
-
-![](README/media/image11.png)
-
-> 0 → Negative
->
-> 1 → Positive
-
-- Classification Report -
-
-![](README/media/image12.png)
-
-**Final Model →**
-
-- Confusion matrix -
-
-![](README/media/image14.png)
-
-> 0 → Mild Demented
->
-> 1 → Moderate Demented
->
-> 2 → Non Demented
->
-> 3 → Very Mild Demented
-
-- Classification Report -
-
-![](README/media/image2.png)
+[MIT](LICENSE)
